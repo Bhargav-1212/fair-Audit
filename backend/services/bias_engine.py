@@ -16,13 +16,17 @@ def run_bias_analysis(df: pd.DataFrame, sensitive_attrs: list[str], target_col: 
     audit_id = str(uuid.uuid4())
     
     # 1. Prepare Target & Normalize
+    df.columns = df.columns.str.strip()
+    target_col = target_col.strip()
+    sensitive_attrs = [attr.strip() for attr in sensitive_attrs]
+
     target_series = df[target_col].astype(str).str.strip()
     norm_positive_label = str(positive_label).strip()
     
     # Validation: Check if label exists
     available_labels = target_series.unique()
     if norm_positive_label not in available_labels:
-        raise ValueError(f"Positive label '{norm_positive_label}' not found in target column. Available: {available_labels}")
+        raise ValueError(f"Positive label '{norm_positive_label}' not found in target column '{target_col}'. Available distinct labels: {', '.join(available_labels)}")
     
     # Validation: Dataset Size
     if len(df) < 20: # Minimum threshold for meaningful audit
@@ -49,8 +53,8 @@ def run_bias_analysis(df: pd.DataFrame, sensitive_attrs: list[str], target_col: 
     X_train = X_train.fillna(0)
     X_test = X_test.fillna(0)
     
-    # 3. Train base model
-    model = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+    # 3. Train base model - increased max_depth for production accuracy
+    model = RandomForestClassifier(n_estimators=200, max_depth=15, min_samples_leaf=2, random_state=42)
     model.fit(X_train, y_train)
     
     # 4. Predict
@@ -83,18 +87,27 @@ def run_bias_analysis(df: pd.DataFrame, sensitive_attrs: list[str], target_col: 
         sensitive_feature = sensitive_test[attr]
         
         # Demographic Parity
-        dp_diff = demographic_parity_difference(y_test, preds, sensitive_features=sensitive_feature)
-        dp_score = max(0, 1 - dp_diff)
+        try:
+            dp_diff = demographic_parity_difference(y_test, preds, sensitive_features=sensitive_feature)
+            dp_score = max(0, 1 - dp_diff)
+        except Exception:
+            dp_score = 0.0
         dp_scores.append(dp_score)
         
         # Equalized Odds
-        eo_diff = equalized_odds_difference(y_test, preds, sensitive_features=sensitive_feature)
-        eo_score = max(0, 1 - eo_diff)
+        try:
+            eo_diff = equalized_odds_difference(y_test, preds, sensitive_features=sensitive_feature)
+            eo_score = max(0, 1 - eo_diff)
+        except Exception:
+            eo_score = 0.0
         eo_scores.append(eo_score)
         
         # Disparate Impact Ratio (Demographic Parity Ratio)
-        di_ratio = demographic_parity_ratio(y_test, preds, sensitive_features=sensitive_feature)
-        
+        try:
+            di_ratio = demographic_parity_ratio(y_test, preds, sensitive_features=sensitive_feature)
+        except Exception:
+            di_ratio = np.nan
+            
         # Handle NaN/Inf from demographic_parity_ratio
         if np.isnan(di_ratio) or np.isinf(di_ratio) or di_ratio == 0:
             di_score = 0.0

@@ -15,18 +15,20 @@ export const useAuditStore = create(
             groupComparisons: [],
             isLoading: false,
             isAIAnalysing: false,
+            aiAnalysisFailed: false,
             error: null,
             
             fetchAIAnalysis: async (id) => {
                 const auditId = id || get().auditId;
                 if (!auditId) return;
                 
-                set({ isAIAnalysing: true });
+                set({ isAIAnalysing: true, aiAnalysisFailed: false });
                 try {
                     const data = await auditService.getAnalysis(auditId);
                     set({ geminiExplanation: data.explanation });
                 } catch (err) {
                     console.error("AI Analysis fetch failed:", err);
+                    set({ aiAnalysisFailed: true });
                 } finally {
                     set({ isAIAnalysing: false });
                 }
@@ -47,6 +49,7 @@ export const useAuditStore = create(
                     lineage: results.lineage,
                     geminiExplanation: results.gemini_explanation,
                     groupComparisons: results.group_comparisons,
+                    aiAnalysisFailed: false,
                     error: null
                 });
                 
@@ -104,6 +107,7 @@ export const useAuditStore = create(
                 geminiExplanation: '',
                 groupComparisons: [],
                 mitigationResult: null,
+                aiAnalysisFailed: false,
                 error: null
             })
         }),

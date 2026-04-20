@@ -33,8 +33,22 @@ async def get_audit_analysis(audit_id: str):
 # In-memory store for session metadata
 audit_history = []
 
+@router.get("/history")
+async def get_history():
+    return [
+        {
+            "id": h["id"],
+            "date": "2026-04-08",
+            "dataset": "Uploaded_Dataset.csv",
+            "model_type": "Classification",
+            "overall_score": h["overall_score"],
+            "status": "PASS" if h["overall_score"] > 0.9 else "WARNING" if h["overall_score"] > 0.8 else "FAIL"
+        }
+        for h in audit_history
+    ]
+
 @router.get("/{audit_id}", response_model=AuditResponse)
-async def get_audit(audit_id: str):
+async def read_audit(audit_id: str):
     results = get_audit_results(audit_id)
     if not results:
         raise HTTPException(status_code=404, detail="Audit not found")
@@ -67,16 +81,3 @@ async def run_audit(
         # Pass meaningful errors like "Label not found" directly to frontend
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.get("/history")
-async def get_history():
-    return [
-        {
-            "id": h["id"],
-            "date": "2026-04-08",
-            "dataset": "Uploaded_Dataset.csv",
-            "model_type": "Classification",
-            "overall_score": h["overall_score"],
-            "status": "PASS" if h["overall_score"] > 0.9 else "WARNING" if h["overall_score"] > 0.8 else "FAIL"
-        }
-        for h in audit_history
-    ]

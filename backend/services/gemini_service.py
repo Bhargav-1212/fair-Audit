@@ -25,14 +25,14 @@ def generate_bias_explanation(metrics: dict, sensitive_attrs: list[str]) -> str:
     - Audited Attributes: {', '.join(sensitive_attrs)}
     
     SECTIONS:
-    1. **Statistical Driver Analysis**: Why do these disparities exist? Use terms like 'covariance' and 'sampling bias'.
-    2. **Proxy Variable Forensics**: Which other columns might be leaking info?
-    3. **Remediation Roadmap**: 'Reweighing' or 'Threshold Optimization'?
+    1. **Statistical Driver Analysis**: Directly reference the exact numeric metrics above. Why do these disparities exist? Use terms like 'covariance' and 'sampling bias'.
+    2. **Proxy Variable Forensics**: Which other columns might be leaking info based on typical schemas?
+    3. **Actionable Remediation**: Provide ONE precise, implementation-ready recommendation (e.g., 'Targeted Reweighing' or 'Equalized Odds Post-Processing').
     
     CONSTRAINTS:
     - Highly professional, clinical, and authoritative tone.
-    - NO markdown headers. Use bolding (**).
-    - Max 150-200 words of dense analysis.
+    - NO markdown headers (e.g., #). Use bolding (**) for sections.
+    - Max 200 words of dense, metric-grounded analysis.
     
     AUDITOR'S REPORT:
     """

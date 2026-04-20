@@ -212,7 +212,7 @@ export const MitigationLab = () => {
                                 </div>
                              </div>
                         </div>
-                        <ParetoChart points={paretoPoints} />
+                        <ParetoChart points={paretoPoints} isLoading={isSimulating} />
                     </div>
                 </div>
 

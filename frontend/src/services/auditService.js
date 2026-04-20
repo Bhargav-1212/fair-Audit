@@ -33,6 +33,11 @@ class AuditService {
         const response = await apiClient.get(`/audit/${auditId}/analysis`);
         return response.data;
     }
+    
+    async getHistory() {
+        const response = await apiClient.get('/audit/history');
+        return response.data;
+    }
 }
 
 export const auditService = new AuditService();

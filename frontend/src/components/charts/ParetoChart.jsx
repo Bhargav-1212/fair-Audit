@@ -28,14 +28,22 @@ const CustomDot = (props) => {
     );
 };
 
-export const ParetoChart = ({ points }) => {
+export const ParetoChart = ({ points, isLoading }) => {
     const displayPoints = points.length > 0 ? points : [
         { accuracy: 0.82, fairness: 0.65, type: 'Current' },
         { accuracy: 0.78, fairness: 0.85, type: 'Optimized' }
     ];
 
     return (
-        <div className="h-[300px] w-full">
+        <div className="h-[300px] w-full relative">
+            {isLoading && (
+                <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center rounded-xl backdrop-blur-sm transition-all duration-300">
+                    <div className="flex flex-col items-center gap-3">
+                        <span className="material-symbols-outlined animate-spin text-primary text-3xl">data_usage</span>
+                        <span className="text-[11px] font-bold text-primary uppercase tracking-widest">Optimizing Constraints...</span>
+                    </div>
+                </div>
+            )}
             <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 20, right: 30, bottom: 40, left: 10 }}>
                     <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f5" vertical={false} />

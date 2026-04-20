@@ -20,6 +20,7 @@ export const Dashboard = () => {
         fetchAIAnalysis,
         isLoading, 
         isAIAnalysing,
+        aiAnalysisFailed,
         error,
         mitigationActive 
     } = useAuditStore();
@@ -34,17 +35,17 @@ export const Dashboard = () => {
         
         if (urlAuditId && urlAuditId !== currentAuditId) {
             fetchAudit(urlAuditId);
-        } else if (currentAuditId && !metrics && !isLoading) {
+        } else if (currentAuditId && !metrics && !isLoading && !error) {
             fetchAudit(currentAuditId);
         }
-    }, [location.search, currentAuditId, metrics, isLoading, fetchAudit]);
+    }, [location.search, currentAuditId, metrics, isLoading, error, fetchAudit]);
 
     // Automatically trigger AI analysis if missing
     useEffect(() => {
-        if (metrics && !geminiExplanation && !isAIAnalysing && currentAuditId) {
+        if (metrics && !geminiExplanation && !isAIAnalysing && !aiAnalysisFailed && currentAuditId) {
             fetchAIAnalysis(currentAuditId);
         }
-    }, [metrics, geminiExplanation, isAIAnalysing, currentAuditId, fetchAIAnalysis]);
+    }, [metrics, geminiExplanation, isAIAnalysing, aiAnalysisFailed, currentAuditId, fetchAIAnalysis]);
 
     useEffect(() => {
         if (geminiExplanation && !isLoading && !isAIAnalysing) {
@@ -69,12 +70,20 @@ export const Dashboard = () => {
             <div className="flex h-[400px] flex-col items-center justify-center text-error font-medium gap-3">
                 <span className="material-symbols-outlined text-4xl">error</span>
                 <span>{error}</span>
-                <button 
-                    onClick={() => fetchAudit()}
-                    className="mt-4 px-6 py-2 bg-primary text-white rounded-lg text-xs font-black uppercase tracking-widest"
-                >
-                    Retry Audit Fetch
-                </button>
+                <div className="flex gap-4 mt-4">
+                    <button 
+                        onClick={() => fetchAudit()}
+                        className="px-6 py-2 bg-primary text-white rounded-lg text-xs font-black uppercase tracking-widest active:scale-95 transition-transform shadow-md hover:shadow-primary/20"
+                    >
+                        Retry Audit
+                    </button>
+                    <Link 
+                        to="/upload"
+                        className="px-6 py-2 border border-primary/20 text-primary hover:bg-primary/5 rounded-lg text-xs font-black uppercase tracking-widest transition-colors"
+                    >
+                        Start New Audit
+                    </Link>
+                </div>
             </div>
         );
     }
@@ -158,6 +167,18 @@ export const Dashboard = () => {
                                     <span className="material-symbols-outlined text-sm ml-1">arrow_forward</span>
                                 </Link>
                             </>
+                        ) : aiAnalysisFailed ? (
+                            <div className="py-4 px-4 bg-error/10 border border-error/20 rounded-xl">
+                                <p className="text-xs text-error font-medium mb-3">
+                                    <strong>AI Quota Exceeded:</strong> The Gemini AI service is currently rate limited or unavailable. The core audit metrics above are fully calculated and mathematically sound.
+                                </p>
+                                <button 
+                                    onClick={() => fetchAIAnalysis(currentAuditId)}
+                                    className="px-4 py-2 bg-error text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-error/90 active:scale-95 transition-all"
+                                >
+                                    Retry AI Report
+                                </button>
+                            </div>
                         ) : (
                             <div className="py-2">
                                 <p className="text-[10px] text-on-surface-variant font-medium leading-relaxed mb-4">
