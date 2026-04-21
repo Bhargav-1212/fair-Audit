@@ -1,8 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signInWithGoogle } from '../services/authService';
 
 export const Landing = () => {
     const navigate = useNavigate();
+
+    const handleSignIn = async () => {
+        try {
+            await signInWithGoogle();
+            navigate('/dashboard');
+        } catch (error) {
+            console.error('Sign in failed', error);
+        }
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 font-sans relative overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
@@ -25,10 +35,10 @@ export const Landing = () => {
                 
                 <div className="flex items-center gap-6">
                     <button 
-                        onClick={() => navigate('/upload')}
+                        onClick={handleSignIn}
                         className="px-6 py-3 bg-slate-900 text-white rounded-xl text-[11px] font-black uppercase tracking-widest shadow-xl hover:shadow-indigo-500/20 active:scale-95 transition-all"
                     >
-                        Get Started
+                        Sign in with Google
                     </button>
                 </div>
             </nav>
@@ -50,10 +60,10 @@ export const Landing = () => {
                     
                     <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6">
                         <button 
-                            onClick={() => navigate('/upload')}
+                            onClick={handleSignIn}
                             className="flex items-center gap-3 px-10 py-4.5 bg-slate-900 text-white font-black text-[11px] uppercase tracking-[0.2em] rounded-2xl shadow-2xl hover:shadow-indigo-500/20 hover:-translate-y-1 transition-all active:scale-95"
                         >
-                            Launch Audit Protocol
+                            Sign in with Google
                             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                         </button>
                         <button 
